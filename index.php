@@ -1,0 +1,126 @@
+<?php
+
+require 'includes/database.php';
+require 'includes/auth.php';
+
+session_start();
+
+if (!isLoggedIn()) {
+    die("Unauthorized");
+}
+
+$conn = getDB();
+$cookieuserID = $_COOKIE['UserID'];
+
+// get the full name of the current user 
+$sql = "SELECT CONCAT(FName, ' ', UPPER(LEFT(LName,1)), LOWER(SUBSTRING(LName,2,LENGTH(LName)))) AS FullName 
+        FROM employee 
+        WHERE EmployeeID = $cookieuserID; ";
+
+$result = mysqli_query($conn, $sql);
+if ($result === false) {
+echo mysqli_error($conn);
+} else {
+$fullname = mysqli_fetch_all($result)[0][0];
+}
+?>
+
+<?php require 'includes/header.php'; ?>
+
+<?php if (isLoggedIn()): ?>
+    <?php  echo "Welcome, $fullname"; ?>
+    <p>You are logged in. <a href="logout.php">Log out</a></p>
+     <!-- add content only available for logged in users -->
+<?php else: ?>
+    <p>You are not logged in. <a href="login.php">Log in</a></p>
+<?php endif; ?>
+
+<?php
+$sql2 = "SELECT COUNT(*) AS store_count  FROM store; ";
+$result2 = mysqli_query($conn, $sql2);
+if ($result2 === false) {
+echo mysqli_error($conn);
+} else {
+$storecount = mysqli_fetch_all($result2)[0][0];
+//echo $storecount; 
+}
+
+$sql3 = "SELECT COUNT(*) AS city_count  FROM city; ";
+$result3 = mysqli_query($conn, $sql3);
+if ($result3 === false) {
+echo mysqli_error($conn);
+} else {
+$citycount = mysqli_fetch_all($result3)[0][0];
+//echo $citycount; 
+}
+
+$sql4 = "SELECT COUNT(*) AS district_count FROM district; ";
+$result4 = mysqli_query($conn, $sql4);
+if ($result4 === false) {
+echo mysqli_error($conn);
+} else {
+$districtcount = mysqli_fetch_all($result4)[0][0];
+//echo $districtcount; 
+}
+
+$sql5 = "SELECT COUNT( DISTINCT Manufacturer) AS manu_count FROM product; ";
+$result5 = mysqli_query($conn, $sql5);
+if ($result5 === false) {
+echo mysqli_error($conn);
+} else {
+$manu_count = mysqli_fetch_all($result5)[0][0];
+//echo $manu_count; 
+}
+
+$sql6 = "SELECT COUNT(*) AS product_Count FROM product; ";
+$result6 = mysqli_query($conn, $sql6);
+if ($result6 === false) {
+echo mysqli_error($conn);
+} else {
+$productcount = mysqli_fetch_all($result6)[0][0];
+//echo $productcount; 
+}
+
+$sql7 = "SELECT COUNT( DISTINCT CategoryName) AS category_count FROM product_category; ";
+$result7 = mysqli_query($conn, $sql7);
+if ($result7 === false) {
+echo mysqli_error($conn);
+} else {
+$categorycount = mysqli_fetch_all($result7)[0][0];
+//echo $categorycount; 
+}
+
+$sql8 = "SELECT COUNT(*) AS holiday_count FROM holiday; ";
+$result8 = mysqli_query($conn, $sql8);
+if ($result8 === false) {
+echo mysqli_error($conn);
+} else {
+$holidaycount = mysqli_fetch_all($result8)[0][0];
+//echo $holidaycount; 
+}
+
+?>
+
+<fieldset>
+        <legend>Statistics</legend>
+        <div> Store Count:        <?php echo  $storecount ?> </div>
+        <div> City Count:         <?php echo  $citycount ?> </div>
+        <div> District Count:     <?php echo  $districtcount ?> </div>
+        <div> Manufacturer Count: <?php echo  $manu_count ?> </div>
+        <div> Product Count:      <?php echo  $productcount ?> </div>
+        <div> Category Count:     <?php echo  $categorycount ?> </div>
+        <div> Holiday Count:      <?php echo  $holidaycount ?> </div>
+</fieldset>
+
+<fieldset>
+        <legend>Reports</legend>
+        <div> <a href="report1.php"> Report 1 - Manufacturer’s Product Report </a> </div>
+        <div> <a href="report2.php"> Report 2 - Category Report </a> </div>
+        <div> <a href="report3.php"> Report 3 - Actual vs Predicted Revenue for GPS units </a> </div>
+        <div> <a href="report4.php"> Report 4 - Air Conditioners on Groundhog Day </a> </div>
+        <div> <a href="report5.php"> Report 5 - Store Revenue by Year by State </a> </div>
+        <div> <a href="report6.php"> Report 6 - District with Highest Volume for each Category </a> </div>
+        <div> <a href="report7.php"> Report 7 - Revenue by Population </a> </div>
+</fieldset>
+
+<?php require 'includes/footer.php'; ?>
