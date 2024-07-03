@@ -36,13 +36,13 @@ $fullname = mysqli_fetch_all($result)[0][0];
 <?php endif; ?>
 
 <?php
+
 $sql2 = "SELECT COUNT(*) AS store_count  FROM store; ";
 $result2 = mysqli_query($conn, $sql2);
 if ($result2 === false) {
 echo mysqli_error($conn);
 } else {
 $storecount = mysqli_fetch_all($result2)[0][0];
-//echo $storecount; 
 }
 
 $sql3 = "SELECT COUNT(*) AS city_count  FROM city; ";
@@ -51,7 +51,6 @@ if ($result3 === false) {
 echo mysqli_error($conn);
 } else {
 $citycount = mysqli_fetch_all($result3)[0][0];
-//echo $citycount; 
 }
 
 $sql4 = "SELECT COUNT(*) AS district_count FROM district; ";
@@ -60,7 +59,6 @@ if ($result4 === false) {
 echo mysqli_error($conn);
 } else {
 $districtcount = mysqli_fetch_all($result4)[0][0];
-//echo $districtcount; 
 }
 
 $sql5 = "SELECT COUNT( DISTINCT Manufacturer) AS manu_count FROM product; ";
@@ -69,7 +67,6 @@ if ($result5 === false) {
 echo mysqli_error($conn);
 } else {
 $manu_count = mysqli_fetch_all($result5)[0][0];
-//echo $manu_count; 
 }
 
 $sql6 = "SELECT COUNT(*) AS product_Count FROM product; ";
@@ -78,7 +75,6 @@ if ($result6 === false) {
 echo mysqli_error($conn);
 } else {
 $productcount = mysqli_fetch_all($result6)[0][0];
-//echo $productcount; 
 }
 
 $sql7 = "SELECT COUNT( DISTINCT CategoryName) AS category_count FROM product_category; ";
@@ -87,7 +83,6 @@ if ($result7 === false) {
 echo mysqli_error($conn);
 } else {
 $categorycount = mysqli_fetch_all($result7)[0][0];
-//echo $categorycount; 
 }
 
 $sql8 = "SELECT COUNT(*) AS holiday_count FROM holiday; ";
@@ -96,7 +91,6 @@ if ($result8 === false) {
 echo mysqli_error($conn);
 } else {
 $holidaycount = mysqli_fetch_all($result8)[0][0];
-//echo $holidaycount; 
 }
 
 ?>
@@ -112,15 +106,72 @@ $holidaycount = mysqli_fetch_all($result8)[0][0];
         <div> Holiday Count:      <?php echo  $holidaycount ?> </div>
 </fieldset>
 
+<!--find the total number of districts and the number of districts that is assigned to the current user   -->
+<?php
+$sql9 = "SELECT COUNT(DISTINCT DistrictNumber) AS Num_of_AssignedDistricts
+         FROM assigned WHERE EmployeeID = $cookieuserID;";
+$result9 = mysqli_query($conn, $sql9);
+if ($result9 === false) {
+        echo mysqli_error($conn);
+        } else {
+        $num_of_AssignnedDistricts = mysqli_fetch_all($result9)[0][0];
+        echo  $num_of_AssignnedDistricts; 
+        }
+
+$sql10 = "SELECT COUNT(DISTINCT DistrictNumber) AS Num_of_AllDistricts FROM assigned; ";
+$result10 = mysqli_query($conn, $sql10);
+if ($result10 === false) {
+       echo mysqli_error($conn);
+       } else {
+       $num_of_AllDistricts = mysqli_fetch_all($result10)[0][0];
+       echo $num_of_AllDistricts; 
+       }
+?>   
+
+<!--Display reports and Add Holiday button accordingly -->
+<?php if ($num_of_AssignnedDistricts == $num_of_AllDistricts): ?>
 <fieldset>
         <legend>Reports</legend>
         <div> <a href="report1.php"> Report 1 - Manufacturer’s Product Report </a> </div>
         <div> <a href="report2.php"> Report 2 - Category Report </a> </div>
-        <div> <a href="report3.php"> Report 3 - Actual vs Predicted Revenue for GPS units </a> </div>
-        <div> <a href="report4.php"> Report 4 - Air Conditioners on Groundhog Day </a> </div>
+        <div> <a href="report3.php"> Report 3 - Actual vs Predicted Revenue-GPS units </a> </div>
+        <div> <a href="report4.php"> Report 4 - Air Conditioners - Groundhog Day </a> </div>
         <div> <a href="report5.php"> Report 5 - Store Revenue by Year by State </a> </div>
-        <div> <a href="report6.php"> Report 6 - District with Highest Volume for each Category </a> </div>
+        <div> <a href="report6.php"> Report 6 - District with Highest Volume - each Category </a> </div>
         <div> <a href="report7.php"> Report 7 - Revenue by Population </a> </div>
 </fieldset>
+
+<div> <a href="addholiday.php"> Add Holiday </a> </div>
+<?php else: ?>
+<fieldset>
+        <legend>Reports</legend>
+        <div> <a href="report1.php"> Report 1 - Manufacturer’s Product Report </a> </div>
+        <div> <a href="report2.php"> Report 2 - Category Report </a> </div>
+        <div> <a href="report3.php"> Report 3 - Actual vs Predicted Revenue-GPS units </a> </div>
+        <div> <a href="report4.php"> Report 4 - Air Conditioners - Groundhog Day </a> </div>
+</fieldset>
+<?php endif; ?>
+
+<!-- check if the current user can view audit log -->
+<?php
+$sql11 = "SELECT AuditLogFlag  FROM employee WHERE EmployeeID = $cookieuserID; ";
+$result11 = mysqli_query($conn, $sql11);
+if ($result11 === false) {
+        echo mysqli_error($conn);
+        } else {
+        $auditlogflag = mysqli_fetch_all($result11)[0][0];
+        echo  $auditlogflag; 
+        }
+?>   
+
+<!-- show the View Audit Log link accordingly -->
+<?php if ($auditlogflag == 1): ?>
+<div> <a href="auditlog.php"> View Audit Log </a> </div>
+<?php endif; ?>
+
+
+
+
+
 
 <?php require 'includes/footer.php'; ?>
