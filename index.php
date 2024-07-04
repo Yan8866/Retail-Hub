@@ -25,18 +25,27 @@ $fullname = mysqli_fetch_all($result)[0][0];
 }
 ?>
 
-<?php require 'includes/header.php'; ?>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BuzzBuy Data Warehouse</title>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./index.css" /> 
+</head>
+<body>
+    <header>
+        <h1>BuzzBuy Data Warehouse</h1>
+    </header>
 
 <?php if (isLoggedIn()): ?>
-    <?php  echo "Welcome, $fullname"; ?>
-    <p>You are logged in. <a href="logout.php">Log out</a></p>
+    <div class="message"> <?php  echo "Welcome, $fullname"; ?> </div> 
+    <p class="login">You are logged in. <a class = "log" href="logout.php">Log out</a></p>
      <!-- add content only available for logged in users -->
 <?php else: ?>
-    <p>You are not logged in. <a href="login.php">Log in</a></p>
+    <p class="login">You are not logged in. <a class = "log" href="login.php">Log in</a></p>
 <?php endif; ?>
 
 <?php
-
 $sql2 = "SELECT COUNT(*) AS store_count  FROM store; ";
 $result2 = mysqli_query($conn, $sql2);
 if ($result2 === false) {
@@ -92,18 +101,17 @@ echo mysqli_error($conn);
 } else {
 $holidaycount = mysqli_fetch_all($result8)[0][0];
 }
-
 ?>
 
 <fieldset>
         <legend>Statistics</legend>
-        <div> Store Count:        <?php echo  $storecount ?> </div>
-        <div> City Count:         <?php echo  $citycount ?> </div>
-        <div> District Count:     <?php echo  $districtcount ?> </div>
-        <div> Manufacturer Count: <?php echo  $manu_count ?> </div>
-        <div> Product Count:      <?php echo  $productcount ?> </div>
-        <div> Category Count:     <?php echo  $categorycount ?> </div>
-        <div> Holiday Count:      <?php echo  $holidaycount ?> </div>
+        <div class="stat"> Store Count:        <?php echo  $storecount ?> </div>
+        <div class="stat"> City Count:         <?php echo  $citycount ?> </div>
+        <div class="stat"> District Count:     <?php echo  $districtcount ?> </div>
+        <div class="stat"> Manufacturer Count: <?php echo  $manu_count ?> </div>
+        <div class="stat"> Product Count:      <?php echo  $productcount ?> </div>
+        <div class="stat"> Category Count:     <?php echo  $categorycount ?> </div>
+        <div class="stat"> Holiday Count:      <?php echo  $holidaycount ?> </div>
 </fieldset>
 
 <!--find the total number of districts and the number of districts that is assigned to the current user   -->
@@ -115,7 +123,7 @@ if ($result9 === false) {
         echo mysqli_error($conn);
         } else {
         $num_of_AssignnedDistricts = mysqli_fetch_all($result9)[0][0];
-        echo  $num_of_AssignnedDistricts; 
+        // echo  $num_of_AssignnedDistricts; 
         }
 
 $sql10 = "SELECT COUNT(DISTINCT DistrictNumber) AS Num_of_AllDistricts FROM assigned; ";
@@ -124,7 +132,7 @@ if ($result10 === false) {
        echo mysqli_error($conn);
        } else {
        $num_of_AllDistricts = mysqli_fetch_all($result10)[0][0];
-       echo $num_of_AllDistricts; 
+       // echo $num_of_AllDistricts; 
        }
 ?>   
 
@@ -140,7 +148,6 @@ if ($result10 === false) {
         <div> <a href="report6.php"> Report 6 - District with Highest Volume - each Category </a> </div>
         <div> <a href="report7.php"> Report 7 - Revenue by Population </a> </div>
 </fieldset>
-
 <div> <a href="addholiday.php"> Add Holiday </a> </div>
 <?php else: ?>
 <fieldset>
@@ -152,6 +159,8 @@ if ($result10 === false) {
 </fieldset>
 <?php endif; ?>
 
+<div> <a href="viewholiday.php"> View Holiday </a> </div>
+
 <!-- check if the current user can view audit log -->
 <?php
 $sql11 = "SELECT AuditLogFlag  FROM employee WHERE EmployeeID = $cookieuserID; ";
@@ -160,7 +169,7 @@ if ($result11 === false) {
         echo mysqli_error($conn);
         } else {
         $auditlogflag = mysqli_fetch_all($result11)[0][0];
-        echo  $auditlogflag; 
+        //echo  $auditlogflag; 
         }
 ?>   
 
@@ -168,10 +177,6 @@ if ($result11 === false) {
 <?php if ($auditlogflag == 1): ?>
 <div> <a href="auditlog.php"> View Audit Log </a> </div>
 <?php endif; ?>
-
-
-
-
 
 
 <?php require 'includes/footer.php'; ?>
