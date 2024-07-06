@@ -46,6 +46,10 @@ mysqli_close($conn);
 
 <head>
     <title>Special Privileges Page</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/modal.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 </head>
 
 <body>
@@ -59,6 +63,27 @@ mysqli_close($conn);
                 <div class="features">
                     <div class="profile_section">
                         <div class="subtitle">User Actions</div>
+
+                        <!-- Holiday Table -->
+                        <div class="profile_section p-5">
+                            <h1>Holiday List</h1>
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="heading">Holiday Date</th>
+                                        <th class="heading">Holiday Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Example static row -->
+                                    <tr>
+                                        <td>2024-12-25</td>
+                                        <td>Christmas</td>
+                                    </tr>
+                                    <!-- Additional rows would go here -->
+                                </tbody>
+                            </table>
+                        </div>
 
                         <!-- Check if the user has special privileges -->
                         <?php if ($all_districts_assigned == 1) : ?>
