@@ -1,16 +1,17 @@
 <?php
-// File: special_privileges.php
+require 'includes/database.php';
+require 'includes/auth.php';
 
-include('lib/common.php');
+session_start();
 
-// Check if user is logged in
-if (!isset($_SESSION['email'])) {
-    header('Location: login.php');
-    exit();
+if (!isLoggedIn()) {
+    die("Unauthorized");
 }
 
+$conn = getDB();
+
 // Fetch all_districts_assigned value
-$employee_id = $_SESSION['employee_id']; // Assuming you have stored employee_id in session
+$cookieuserID = $_SESSION['UserID'];
 $query = "
     SELECT 
         CASE 
@@ -24,20 +25,20 @@ $query = "
             SELECT DISTINCT DistrictNumber
             FROM Assigned A
             INNER JOIN Employee E ON A.EmployeeID = E.EmployeeID
-            WHERE E.EmployeeID = $employee_id
+            WHERE E.EmployeeID = $cookieuserID
         ) A ON D.DistrictNumber = A.DistrictNumber;
 ";
 
-$result = mysqli_query($db, $query);
+$result = mysqli_query($conn, $query);
 
 if ($result) {
     $row = mysqli_fetch_assoc($result);
     $all_districts_assigned = $row['all_districts_assigned']; // Assign the value
 } else {
-    array_push($error_msg, "Query failed: " . mysqli_error($db));
+    array_push($error_msg, "Query failed: " . mysqli_error($conn));
 }
 
-mysqli_close($db);
+mysqli_close($conn);
 
 // HTML output starts here
 ?>
@@ -53,7 +54,7 @@ mysqli_close($db);
 
         <div class="center_content">
             <div class="center_left">
-                <div class="title_name"><?php print $user_name; ?></div>
+                <div class="title_name"><?php print $cookieuserID; ?></div>
 
                 <div class="features">
                     <div class="profile_section">
