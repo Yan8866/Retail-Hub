@@ -1,16 +1,19 @@
 <?php
-
+session_start();
 require 'includes/database.php';
 require 'includes/auth.php';
-
-session_start();
+$conn = getDB();
 
 if (!isLoggedIn()) {
     die("Unauthorized");
 }
 
-$conn = getDB();
-$cookieuserID = $_COOKIE['UserID'];
+$cookieuserID = $_COOKIE['UserID']; 
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        $selected_report = trim($_POST['selected_report']); 
+        echo  $selected_report;
+    }   
 
 // get the full name of the current user 
 $sql = "SELECT CONCAT(FName, ' ', UPPER(LEFT(LName,1)), LOWER(SUBSTRING(LName,2,LENGTH(LName)))) AS FullName 
@@ -140,22 +143,38 @@ if ($result10 === false) {
 <?php if ($num_of_AssignnedDistricts == $num_of_AllDistricts): ?>
 <fieldset>
         <legend>Reports</legend>
-        <div> <a href="report1.php"> Report 1 - Manufacturer’s Product Report </a> </div>
-        <div> <a href="report2.php"> Report 2 - Category Report </a> </div>
-        <div> <a href="report3.php"> Report 3 - Actual vs Predicted Revenue-GPS units </a> </div>
-        <div> <a href="report4.php"> Report 4 - Air Conditioners - Groundhog Day </a> </div>
-        <div> <a href="report5.php"> Report 5 - Store Revenue by Year by State </a> </div>
-        <div> <a href="report6.php"> Report 6 - District with Highest Volume - each Category </a> </div>
-        <div> <a href="report7.php"> Report 7 - Revenue by Population </a> </div>
+        <div> <a href="report1.php?report=Report+1+-+Manufacturer’s+Product+Report"> 
+                Report 1 - Manufacturer’s Product Report </a> 
+        </div>
+        <div> <a href="report2.php?report=Report+2+-+Category+Report; ?>"> Report 2 - Category Report </a> </div>
+        <div> <a href="report3.php?report=Report+3+-+Actual+vs+Predicted+Revenue+-+GPS+units"> 
+                Report 3 - Actual vs Predicted Revenue-GPS units </a> 
+        </div>
+        <div> <a href="report4.php?report=Report+4+-+Air+Conditioners+-+Groundhog+Day"> 
+                Report 4 - Air Conditioners - Groundhog Day </a> 
+        </div>
+        <div> <a href="report5.php?report=Report+5+-+Store+Revenue+by+Year+by+State"> 
+                Report 5 - Store Revenue by Year by State </a> 
+        </div>
+        <div> <a href="report6.php?report=Report+6+-+District+with+Highest+Volume+-+each+Category"> 
+                Report 6 - District with Highest Volume - each Category </a> 
+        </div>
+        <div> <a href="report7.php?report=Report+7+-+Revenue+by+Population"> Report 7 - Revenue by Population </a> </div>
 </fieldset>
 <div> <a href="addholiday.php"> Add Holiday </a> </div>
 <?php else: ?>
 <fieldset>
         <legend>Reports</legend>
-        <div> <a href="report1.php"> Report 1 - Manufacturer’s Product Report </a> </div>
-        <div> <a href="report2.php"> Report 2 - Category Report </a> </div>
-        <div> <a href="report3.php"> Report 3 - Actual vs Predicted Revenue-GPS units </a> </div>
-        <div> <a href="report4.php"> Report 4 - Air Conditioners - Groundhog Day </a> </div>
+        <div> <a href="report1.php?report=Manufacturer’s+Product+Report"> 
+                Report 1 - Manufacturer’s Product Report </a> 
+        </div>
+        <div> <a href="report2.php?report=Category+Report"> Report 2 - Category Report </a> </div>
+        <div> <a href="report3.php?report=Actual+vs+Predicted+Revenue-GPS+units"> 
+                Report 3 - Actual vs Predicted Revenue-GPS units </a> 
+        </div>
+        <div> <a href="report4.php?report=Air+Conditioners+-+Groundhog+Day"> 
+                Report 4 - Air Conditioners - Groundhog Day </a> 
+        </div>
 </fieldset>
 <?php endif; ?>
 

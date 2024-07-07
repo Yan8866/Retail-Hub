@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ERROR | E_PARSE); // Show only errors
+ini_set('display_errors', 0); // Do not display errors on the web page
 require 'includes/database.php';
 require 'includes/url.php';
 session_start();
@@ -50,7 +52,9 @@ echo mysqli_error($conn);
 // get the user password from the database 
 $sql2 = "SELECT CONCAT(SUBSTRING(SSN,6,4), '-', UPPER(LEFT(LName,1)), LOWER(SUBSTRING(LName,2,LENGTH(LName)))) AS password
          FROM employee 
-         WHERE EmployeeID = $employeeID; ";
+         WHERE EmployeeID = '$employeeID'; "; 
+
+// echo $sql2;
 
 $result2 = mysqli_query($conn, $sql2);
 
@@ -69,10 +73,5 @@ if (in_array($employeeID, $employeeid) && $password == $passwordg) {
     // echo $_COOKIE["UserID"];
     redirect('/');   //redirect to the index page
     exit;
-} else {
-    echo "EmployeeID or password is incorrect. Please try again.";
-} 
+}
 ?>
-
-
-
