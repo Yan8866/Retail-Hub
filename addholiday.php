@@ -46,8 +46,6 @@ if (!$holiday_result) {
     array_push($error_msg, "Holiday query failed: " . mysqli_error($conn));
 }
 
-mysqli_close($conn);
-
 // HTML output starts here
 ?>
 <html>
@@ -113,3 +111,8 @@ mysqli_close($conn);
 </body>
 
 </html>
+
+<?php
+// Close the database connection
+mysqli_close($conn);
+?>
