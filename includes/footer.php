@@ -4,6 +4,15 @@
 <head>
     <title></title>
     <meta charset="utf-8">
+    <style>
+        p{
+            font-size: 1.2em;
+            padding: 1px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: block; 
+        }
+    </style> 
 </head>
 <body>
 
