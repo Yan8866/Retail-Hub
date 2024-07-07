@@ -38,6 +38,14 @@ if ($result) {
     array_push($error_msg, "Query failed: " . mysqli_error($conn));
 }
 
+// Fetch holiday data
+$holiday_query = "SELECT holiday_date, holiday_name FROM holiday";
+$holiday_result = mysqli_query($conn, $holiday_query);
+
+if (!$holiday_result) {
+    array_push($error_msg, "Holiday query failed: " . mysqli_error($conn));
+}
+
 mysqli_close($conn);
 
 // HTML output starts here
@@ -58,7 +66,7 @@ mysqli_close($conn);
 
         <div class="center_content">
             <div class="center_left">
-                <div class="title_name"><?php print $cookieuserID; ?></div>
+                <div class="title_name"><?php echo $cookieuserID; ?></div>
 
                 <div class="features">
                     <div class="profile_section">
@@ -75,12 +83,12 @@ mysqli_close($conn);
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <!-- Example static row -->
-                                    <tr>
-                                        <td>2024-12-25</td>
-                                        <td>Christmas</td>
-                                    </tr>
-                                    <!-- Additional rows would go here -->
+                                    <?php while ($holiday_row = mysqli_fetch_array($holiday_result, MYSQLI_ASSOC)) { ?>
+                                        <tr>
+                                            <td><?php echo $holiday_row['holiday_date']; ?></td>
+                                            <td><?php echo $holiday_row['holiday_name']; ?></td>
+                                        </tr>
+                                    <?php } ?>
                                 </tbody>
                             </table>
                         </div>
