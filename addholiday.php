@@ -10,24 +10,30 @@ if (!isLoggedIn()) {
 
 $conn = getDB();
 
-// Handle POST request to add holiday
+// Handle POST request to add holiday (checks for existing holiday first)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && isset($_POST['holidayName'])) {
     $holidayDate = mysqli_real_escape_string($conn, $_POST['holidayDate']);
     $holidayName = mysqli_real_escape_string($conn, $_POST['holidayName']);
 
-    // Insert new holiday into database
-    $insert_query = "INSERT INTO holiday (holiday_date, holiday_name) VALUES ('$holidayDate', '$holidayName')";
-    $insert_result = mysqli_query($conn, $insert_query);
+    // Check if holiday already exists
+    $check_query = "SELECT * FROM holiday WHERE holiday_date = '$holidayDate' AND holiday_name = '$holidayName'";
+    $check_result = mysqli_query($conn, $check_query);
 
-    if ($insert_result) {
-        // Optionally send success response
-        echo "Holiday added successfully!";
-        // Redirect or perform additional actions here if needed
-        header('Location: ' . $_SERVER['PHP_SELF']);
-        exit();
+    if (mysqli_num_rows($check_result) > 0) {
+        // Holiday already exists
+        echo "<script>alert('Holiday already exists!');</script>";
     } else {
-        // Handle error
-        echo "Error: " . mysqli_error($conn);
+        // Insert new holiday into database
+        $insert_query = "INSERT INTO holiday (holiday_date, holiday_name) VALUES ('$holidayDate', '$holidayName')";
+        $insert_result = mysqli_query($conn, $insert_query);
+
+        if ($insert_result) {
+            // Optionally send success response
+            echo "<script>alert('Holiday added successfully!'); window.location.href = '" . $_SERVER['PHP_SELF'] . "';</script>";
+        } else {
+            // Handle error
+            echo "Error: " . mysqli_error($conn);
+        }
     }
 }
 
