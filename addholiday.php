@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && iss
     $holidayName = mysqli_real_escape_string($conn, $_POST['holidayName']);
 
     // Check if holiday already exists
-    $check_query = "SELECT * FROM holiday WHERE holiday_date = '$holidayDate' AND holiday_name = '$holidayName'";
+    $check_query = "SELECT * FROM holiday WHERE HDate = '$holidayDate' AND HName = '$holidayName'";
     $check_result = mysqli_query($conn, $check_query);
 
     if (mysqli_num_rows($check_result) > 0) {
@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && iss
         echo "<script>alert('Holiday already exists!');</script>";
     } else {
         // Insert new holiday into database
-        $insert_query = "INSERT INTO holiday (holiday_date, holiday_name) VALUES ('$holidayDate', '$holidayName')";
+        $insert_query = "INSERT INTO holiday (HDate, HName) VALUES ('$holidayDate', '$holidayName')";
         $insert_result = mysqli_query($conn, $insert_query);
 
         if ($insert_result) {
@@ -66,7 +66,7 @@ if ($result) {
 }
 
 // Fetch holiday data
-$holiday_query = "SELECT holiday_date, holiday_name FROM holiday";
+$holiday_query = "SELECT HDate AS holiday_date, HName AS holiday_name FROM holiday";
 $holiday_result = mysqli_query($conn, $holiday_query);
 
 if (!$holiday_result) {
