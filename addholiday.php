@@ -4,7 +4,9 @@ require 'includes/auth.php';
 
 session_start();
 
-
+if (!isLoggedIn()) {
+    die("Unauthorized");
+}
 
 $conn = getDB();
 
@@ -36,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && iss
 }
 
 // Fetch all_districts_assigned value
-$cookieemployeeID = $_SESSION['employeeID'];
+$cookieemployeeID = mysqli_real_escape_string($conn, $_SESSION['employeeID']);
 $query = "
     SELECT 
         CASE 
@@ -50,7 +52,7 @@ $query = "
             SELECT DISTINCT DistrictNumber
             FROM Assigned A
             INNER JOIN Employee E ON A.EmployeeID = E.EmployeeID
-            WHERE E.EmployeeID = $cookieemployeeID
+            WHERE E.EmployeeID = '$cookieemployeeID'
         ) AS A ON D.DistrictNumber = A.DistrictNumber;
 ";
 
@@ -73,6 +75,7 @@ if (!$holiday_result) {
 
 // HTML output starts here
 ?>
+<!DOCTYPE html>
 <html>
 
 <head>
@@ -89,7 +92,7 @@ if (!$holiday_result) {
 
         <div class="center_content">
             <div class="center_left">
-                <div class="title_name"><?php echo $cookieemployeeID; ?></div>
+                <div class="title_name"><?php echo htmlspecialchars($cookieemployeeID); ?></div>
 
                 <div class="features">
                     <div class="profile_section">
@@ -108,8 +111,8 @@ if (!$holiday_result) {
                                 <tbody>
                                     <?php while ($holiday_row = mysqli_fetch_array($holiday_result, MYSQLI_ASSOC)) { ?>
                                         <tr>
-                                            <td><?php echo $holiday_row['holiday_date']; ?></td>
-                                            <td><?php echo $holiday_row['holiday_name']; ?></td>
+                                            <td><?php echo htmlspecialchars($holiday_row['holiday_date']); ?></td>
+                                            <td><?php echo htmlspecialchars($holiday_row['holiday_name']); ?></td>
                                         </tr>
                                     <?php } ?>
                                 </tbody>
