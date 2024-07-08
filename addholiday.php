@@ -10,6 +10,27 @@ if (!isLoggedIn()) {
 
 $conn = getDB();
 
+// Handle POST request to add holiday
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && isset($_POST['holidayName'])) {
+    $holidayDate = mysqli_real_escape_string($conn, $_POST['holidayDate']);
+    $holidayName = mysqli_real_escape_string($conn, $_POST['holidayName']);
+
+    // Insert new holiday into database
+    $insert_query = "INSERT INTO holiday (holiday_date, holiday_name) VALUES ('$holidayDate', '$holidayName')";
+    $insert_result = mysqli_query($conn, $insert_query);
+
+    if ($insert_result) {
+        // Optionally send success response
+        echo "Holiday added successfully!";
+        // Redirect or perform additional actions here if needed
+        header('Location: ' . $_SERVER['PHP_SELF']);
+        exit();
+    } else {
+        // Handle error
+        echo "Error: " . mysqli_error($conn);
+    }
+}
+
 // Fetch all_districts_assigned value
 $cookieuserID = $_SESSION['UserID'];
 $query = "
@@ -91,6 +112,11 @@ if (!$holiday_result) {
                             </table>
                         </div>
 
+                        <!-- Add Holiday Button -->
+                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addHolidayModal">
+                            Add Holiday
+                        </button>
+
                         <!-- Check if the user has special privileges -->
                         <?php if ($all_districts_assigned == 1) : ?>
                             <a href="special_action.php" class="fancy_button">Special Action</a>
@@ -107,6 +133,36 @@ if (!$holiday_result) {
         </div>
 
         <?php include("lib/footer.php"); ?>
+    </div>
+
+    <!-- Add Holiday Modal -->
+    <div class="modal fade" id="addHolidayModal" tabindex="-1" role="dialog" aria-labelledby="addHolidayModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <form id="addHolidayForm" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addHolidayModalLabel">Add Holiday</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="holidayDate">Holiday Date</label>
+                            <input type="date" class="form-control" id="holidayDate" name="holidayDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="holidayName">Holiday Name</label>
+                            <input type="text" class="form-control" id="holidayName" name="holidayName" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Add Holiday</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </body>
 
