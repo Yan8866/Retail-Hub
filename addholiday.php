@@ -4,9 +4,7 @@ require 'includes/auth.php';
 
 session_start();
 
-if (!isLoggedIn()) {
-    die("Unauthorized");
-}
+
 
 $conn = getDB();
 
@@ -38,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && iss
 }
 
 // Fetch all_districts_assigned value
-$cookieuserID = $_SESSION['UserID'];
+$cookieemployeeID = $_SESSION['employeeID'];
 $query = "
     SELECT 
         CASE 
@@ -52,8 +50,8 @@ $query = "
             SELECT DISTINCT DistrictNumber
             FROM Assigned A
             INNER JOIN Employee E ON A.EmployeeID = E.EmployeeID
-            WHERE E.EmployeeID = $cookieuserID
-        ) A ON D.DistrictNumber = A.DistrictNumber;
+            WHERE E.EmployeeID = $cookieemployeeID
+        ) AS A ON D.DistrictNumber = A.DistrictNumber;
 ";
 
 $result = mysqli_query($conn, $query);
@@ -91,7 +89,7 @@ if (!$holiday_result) {
 
         <div class="center_content">
             <div class="center_left">
-                <div class="title_name"><?php echo $cookieuserID; ?></div>
+                <div class="title_name"><?php echo $cookieemployeeID; ?></div>
 
                 <div class="features">
                     <div class="profile_section">
