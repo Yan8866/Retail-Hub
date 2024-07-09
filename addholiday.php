@@ -32,6 +32,10 @@
                         require 'includes/database.php';
                         require 'includes/auth.php';
 
+                        if (!isLoggedIn()) {
+                            die("Unauthorized");
+                        }
+
                         $conn = getDB();
 
                         // Handle POST request to add holiday
