@@ -5,11 +5,6 @@
     <meta charset="UTF-8">
     <title>Special Privileges Page</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
-    <style>
-        .modal-body input {
-            width: 100%;
-        }
-    </style>
 </head>
 
 <body>
@@ -18,13 +13,16 @@
             <div class="col-md-8 offset-md-2">
                 <h1 class="text-center mb-4">Holiday List</h1>
                 <table class="table">
+                    <!-- Table header -->
                     <thead>
                         <tr>
                             <th>Holiday Date</th>
                             <th>Holiday Name</th>
                         </tr>
                     </thead>
+                    <!-- Table body -->
                     <tbody>
+                        <!-- PHP code to display holidays -->
                         <?php
                         session_start();
 
@@ -129,23 +127,23 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <form id="addHolidayForm" method="post" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>">
-                    <div class="modal-header">
+                    <div class="modal-header" style="background-color: #f1f1f1;">
                         <h5 class="modal-title" id="addHolidayModalLabel">Add Holiday</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body" style="padding: 20px;">
                         <div class="form-group">
-                            <label for="holidayDate">Holiday Date</label>
-                            <input type="date" class="form-control" id="holidayDate" name="holidayDate" required>
+                            <label for="holidayDate" style="font-weight: bold;">Holiday Date</label>
+                            <input type="date" class="form-control" id="holidayDate" name="holidayDate" required style="width: 100%;">
                         </div>
                         <div class="form-group">
-                            <label for="holidayName">Holiday Name</label>
-                            <input type="text" class="form-control" id="holidayName" name="holidayName" required>
+                            <label for="holidayName" style="font-weight: bold;">Holiday Name</label>
+                            <input type="text" class="form-control" id="holidayName" name="holidayName" required style="width: 100%;">
                         </div>
                     </div>
-                    <div class="modal-footer">
+                    <div class="modal-footer" style="background-color: #f1f1f1; border-top: 1px solid #e9ecef;">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         <button type="submit" class="btn btn-primary">Add Holiday</button>
                     </div>
