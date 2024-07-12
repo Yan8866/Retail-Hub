@@ -41,8 +41,8 @@ $cookieuserID = $_COOKIE['UserID'];
                                 $sql = "SELECT CategoryName, COUNT(DISTINCT PID) AS NumOfProd, \n"
                                     . "COUNT(DISTINCT Manufacturer) AS NumofManu, AVG(RetailPrice) AS AvgPrice \n"
                                     . "FROM product NATURAL JOIN product_category"
-                                    . "GROUP BY  CategoryName\n"
-                                    . "ORDER BY  CategoryName\n";
+                                    . "GROUP BY CategoryName\n"
+                                    . "ORDER BY CategoryName;";
 
                                 $result = mysqli_query($conn, $sql);
                                 if (!empty($result) && (mysqli_num_rows($result) == 0)) {
