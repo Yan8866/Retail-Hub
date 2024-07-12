@@ -6,6 +6,8 @@ session_start();
 
 $conn = getDB();
 $cookieuserID = $_COOKIE['userID'];
+
+require 'includes/updateauditlog.php';
 ?>
 
 <html>
@@ -34,7 +36,7 @@ $cookieuserID = $_COOKIE['userID'];
                             <tbody>
                                 <?php
                                 $sql = "SELECT YEAR(SaleDate) AS TheYear,
-                                        CASE 
+                                        CASE
                                             WHEN PopulationSize < 3700000 THEN 'Small'
                                             WHEN PopulationSize >= 3700000 AND PopulationSize < 6700000 THEN 'Medium'
                                             WHEN PopulationSize >= 6700000 AND PopulationSize < 9000000 THEN 'Large'
