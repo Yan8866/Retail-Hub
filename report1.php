@@ -82,12 +82,12 @@ $cookieuserID = $_COOKIE['UserID'];
                                         return;
                                     }
                                     echo '<td>
-                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. $row['Manufacturer'] .'">
+                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. preg_replace('/\s.+/', '', $row['Manufacturer']) .'">
                                             View Drilldown
                                         </button>
 
                                         <!-- Modal -->
-                                        <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. $row['Manufacturer'] .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                        <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. preg_replace('/\s.+/', '', $row['Manufacturer']) .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                             <div class="modal-dialog" role="document">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
