@@ -113,7 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                 echo "<td>{$row['UnitsSold']}</td>";
 
                                                 // Drilldown 
-                                                $drilldown_sql = "SELECT StoreNumber, StoreAddress, ST.StateName, ST.CityName\n"
+                                                $drilldown_sql = "SELECT StoreNumber, ST.StateName, ST.CityName\n"
                                                 . "FROM store ST, city C\n"
                                                 . "WHERE ST.CityName = C.CityName AND ST.StateName = C.StateName \n"
                                                 . "AND DistrictNumber = ".$row['DistrictNumber'].";";
@@ -127,12 +127,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                     return;
                                                 }
                                                 echo '<td>
-                                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. $row['DistrictNumber'] .'">
+                                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. preg_replace('/\s.+/', '', $row['DistrictNumber']) .'">
                                                         View Drilldown
                                                     </button>
 
                                                     <!-- Modal -->
-                                                    <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. $row['DistrictNumber'] .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                                    <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. preg_replace('/\s.+/', '', $row['DistrictNumber']) .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                                         <div class="modal-dialog" role="document">
                                                             <div class="modal-content">
                                                                 <div class="modal-header">
@@ -146,7 +146,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                                         <thead>
                                                                             <tr>
                                                                                 <th class="heading">Store Number</th>
-                                                                                <th class="heading">Store Address</th>
                                                                                 <th class="heading">State Name</th>
                                                                                 <th class="heading">City Name</th>
                                                                             </tr>
@@ -155,7 +154,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                                             while($drilldown_row = mysqli_fetch_array($drilldown_result, MYSQLI_ASSOC)) {
                                                                                 echo "<tr>";
                                                                                 echo "<td>{$drilldown_row['StoreNumber']}</td>";
-                                                                                echo "<td>{$drilldown_row['StoreAddress']}</td>";
                                                                                 echo "<td>{$drilldown_row['StateName']}</td>";
                                                                                 echo "<td>{$drilldown_row['CityName']}</td>";
                                                                                 echo "</tr>";
