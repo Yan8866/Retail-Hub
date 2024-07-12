@@ -5,7 +5,7 @@ require 'includes/auth.php';
 session_start();
 
 $conn = getDB();
-$cookieuserID = $_COOKIE['userID'];
+$cookieuserID = $_COOKIE['UserID'];
 
 require 'includes/updateauditlog.php';
 ?>
