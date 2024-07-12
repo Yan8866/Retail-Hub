@@ -40,7 +40,7 @@ $cookieuserID = $_COOKIE['UserID'];
                                 <?php
                                 $sql = "SELECT CategoryName, COUNT(DISTINCT PID) AS NumOfProd, \n"
                                     . "COUNT(DISTINCT Manufacturer) AS NumofManu, AVG(RetailPrice) AS AvgPrice \n"
-                                    . "FROM product NATURAL JOIN product_category"
+                                    . "FROM product NATURAL JOIN product_category\n"
                                     . "GROUP BY CategoryName\n"
                                     . "ORDER BY CategoryName;";
 
@@ -55,10 +55,11 @@ $cookieuserID = $_COOKIE['UserID'];
                                 while ($row = mysqli_fetch_array($result, MYSQLI_ASSOC)) {
                                     echo "<tr>";
                                     echo "<td>{$row['CategoryName']}</td>";
-                                    echo "<td>{$row['NumofProd']}</td>";
+                                    echo "<td>{$row['NumOfProd']}</td>";
                                     echo "<td>{$row['NumofManu']}</td>";
                                     echo "<td>{$row['AvgPrice']}</td>";
                                 }
+
                                 ?>
                             </tbody>
                         </table>
