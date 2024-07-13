@@ -34,7 +34,7 @@ $sql = "SELECT
     ) AS Units_Sold_At_Retail_Price,
     
     -- Query actual revenue
-    (
+    ( ROUND(
         (SELECT COALESCE(SUM(S4.Quantity * D3.DiscountPrice), 0)
         FROM sale S4
         JOIN discount D3 ON S4.PID = D3.PID
@@ -46,11 +46,11 @@ $sql = "SELECT
         LEFT JOIN discount D4 ON S5.PID = D4.PID
                              AND S5.SaleDate = D4.DiscountedDate
         WHERE P.PID = S5.PID AND D4.DiscountedDate IS NULL
-        )
+        ), 2)
     ) AS Total_Actual_Revenue,
 
     -- Query predicted revenue
-    (
+    ( ROUND(
         (SELECT COALESCE(SUM(S6.Quantity * 0.75 * P.RetailPrice), 0)
         FROM sale S6
         JOIN discount D5 ON S6.PID = D5.PID
@@ -62,11 +62,12 @@ $sql = "SELECT
         LEFT JOIN discount D6 ON S7.PID = D6.PID
                              AND S7.SaleDate = D6.DiscountedDate
         WHERE P.PID = S7.PID AND D6.DiscountedDate IS NULL
-        )
+        ), 2)
     ) AS Total_Predicted_Revenue,
 
     -- Query difference of actual and predicted revenues if the absolute value is larger than 200
-    ((SELECT COALESCE(SUM(S8.Quantity * D7.DiscountPrice), 0)
+    ( ROUND(
+    ( (SELECT COALESCE(SUM(S8.Quantity * D7.DiscountPrice), 0)
             FROM sale S8
             JOIN discount D7 ON S8.PID = D7.PID
                             AND S8.SaleDate = D7.DiscountedDate
@@ -89,7 +90,8 @@ $sql = "SELECT
             LEFT JOIN discount D10 ON S11.PID = D10.PID
                                   AND S11.SaleDate = D10.DiscountedDate
             WHERE P.PID = S11.PID AND D10.DiscountedDate IS NULL
-            )) AS Actual_Vs_Predicted_Rev_Difference
+            )), 2)
+            ) AS Actual_Vs_Predicted_Rev_Difference
     
     FROM sale S
     LEFT JOIN product P ON P.PID = S.PID

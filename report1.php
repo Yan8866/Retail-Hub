@@ -43,7 +43,7 @@ require 'includes/updateauditlog.php';
                             <tbody>
                                 <?php
                                 $sql = "SELECT Manufacturer, COUNT(DISTINCT PID) AS NumOfProducts, \n"
-                                    . "AVG(RetailPrice) AS AvgPrice, \n"
+                                    . "ROUND(AVG(RetailPrice),2) AS AvgPrice, \n"
                                     . "MIN(RetailPrice) AS MinPrice, \n"
                                     . "MAX(RetailPrice) AS MaxPrice\n"
                                     . "FROM product\n"

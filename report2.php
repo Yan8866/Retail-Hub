@@ -42,7 +42,7 @@ require 'includes/updateauditlog.php';
                             <tbody>
                                 <?php
                                 $sql = "SELECT CategoryName, COUNT(DISTINCT PID) AS NumOfProd, \n"
-                                    . "COUNT(DISTINCT Manufacturer) AS NumofManu, AVG(RetailPrice) AS AvgPrice \n"
+                                    . "COUNT(DISTINCT Manufacturer) AS NumofManu, ROUND(AVG(RetailPrice),2) AS AvgPrice \n"
                                     . "FROM product NATURAL JOIN product_category\n"
                                     . "GROUP BY CategoryName\n"
                                     . "ORDER BY CategoryName;";
