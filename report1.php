@@ -1,7 +1,7 @@
 <?php
 require 'includes/database.php';
 require 'includes/auth.php';
-
+require 'includes/header.php';
 session_start();
 
 if (!isLoggedIn()) {
@@ -10,6 +10,8 @@ if (!isLoggedIn()) {
 
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
+
+require 'includes/updateauditlog.php';
 ?>
 
 <html>
@@ -26,7 +28,7 @@ $cookieuserID = $_COOKIE['UserID'];
             <div class="center_left">
                 <div class="features">
                     <div class="profile_section p-5">
-                        <h1>Report 1</h1>
+                    <h2 style="color: #24527a; font-size: 2em; text-align: center;"> Report 1-Manufacturer's Product Report </h2>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -41,7 +43,7 @@ $cookieuserID = $_COOKIE['UserID'];
                             <tbody>
                                 <?php
                                 $sql = "SELECT Manufacturer, COUNT(DISTINCT PID) AS NumOfProducts, \n"
-                                    . "AVG(RetailPrice) AS AvgPrice, \n"
+                                    . "ROUND(AVG(RetailPrice),2) AS AvgPrice, \n"
                                     . "MIN(RetailPrice) AS MinPrice, \n"
                                     . "MAX(RetailPrice) AS MaxPrice\n"
                                     . "FROM product\n"
@@ -85,7 +87,6 @@ $cookieuserID = $_COOKIE['UserID'];
                                         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. preg_replace('/\s.+/', '', $row['Manufacturer']) .'">
                                             View Drilldown
                                         </button>
-
                                         <!-- Modal -->
                                         <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. preg_replace('/\s.+/', '', $row['Manufacturer']) .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                             <div class="modal-dialog" role="document">
@@ -139,3 +140,6 @@ $cookieuserID = $_COOKIE['UserID'];
     </div>
 </body>
 </html>
+
+
+<?php require 'includes/footer.php'; ?>

@@ -30,6 +30,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 
 <html>
+
 <head>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" href="css/modal.css">
@@ -44,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <div class="features">
                     <div class="profile_section container mt-5">
                         <h1>Report 6</h1>
-                        
+
                         <div class="container p-3">
                             <form method="post">
                                 <div class="form-group">
@@ -52,10 +53,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     <select class="form-control" id="dropdown" name="selected_date" onchange="this.form.submit()">
                                         <option></option>
                                         <?php
-                                            while ($row = mysqli_fetch_array($date_result, MYSQLI_ASSOC)){
-                                                $selected = ($row['YearMonth'] == $selected_date) ? 'selected' : '';
-                                                print "<option value=".$row['YearMonth']." $selected>".$row['YearMonth']."</option>";
-                                            }
+                                        while ($row = mysqli_fetch_array($date_result, MYSQLI_ASSOC)) {
+                                            $selected = ($row['YearMonth'] == $selected_date) ? 'selected' : '';
+                                            print "<option value=" . $row['YearMonth'] . " $selected>" . $row['YearMonth'] . "</option>";
+                                        }
                                         ?>
                                     </select>
                                 </div>
@@ -73,7 +74,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </thead>
                                     <tbody>
                                         <?php
-                                            $selected_date_sql = "SELECT Category, DistrictNumber, UnitsSold
+                                        $selected_date_sql = "SELECT Category, DistrictNumber, UnitsSold
                                                                 FROM
                                                                     (SELECT unitsCategory AS Category, MAX(units) AS UnitsSold
                                                                     FROM
@@ -87,7 +88,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                                         ON SA.PID = PC.PID
                                                                         JOIN category CAT
                                                                         ON CAT.CategoryName = PC.CategoryName
-                                                                        WHERE DATE_FORMAT(SaleDate, '%Y-%m') = '".$selected_date."'
+                                                                        WHERE DATE_FORMAT(SaleDate, '%Y-%m') = '" . $selected_date . "'
                                                                         GROUP BY CAT.CategoryName, ST.DistrictNumber) AS Q1
                                                                     GROUP BY unitsCategory) AS Q2
                                                                     JOIN
@@ -101,51 +102,51 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                                         ON SA.PID = PC.PID
                                                                         JOIN category CAT
                                                                         ON CAT.CategoryName = PC.CategoryName
-                                                                        WHERE DATE_FORMAT(SaleDate, '%Y-%m') = '".$selected_date."'
+                                                                        WHERE DATE_FORMAT(SaleDate, '%Y-%m') = '" . $selected_date . "'
                                                                         GROUP BY CAT.CategoryName, ST.DistrictNumber) AS Q3
                                                                         ON Category = DisCategory AND UnitsSold = DisUnits
                                                                 ORDER BY Category;";
 
 
-                                            $selected_date_result = mysqli_query($conn, $selected_date_sql);
-                                            if (!empty($selected_date_result) && (mysqli_num_rows($selected_date_result) == 0)) {
+                                        $selected_date_result = mysqli_query($conn, $selected_date_sql);
+                                        if (!empty($selected_date_result) && (mysqli_num_rows($selected_date_result) == 0)) {
+                                            array_push($error_msg,  "SELECT ERROR: <br>" . __FILE__ . " line:" . __LINE__);
+                                        }
+                                        if ($selected_date_result === false) {
+                                            echo mysqli_error($conn);
+                                            return;
+                                        }
+                                        while ($row = mysqli_fetch_array($selected_date_result, MYSQLI_ASSOC)) {
+                                            echo "<tr>";
+                                            echo "<td>{$row['Category']}</td>";
+                                            echo "<td>{$row['DistrictNumber']}</td>";
+                                            echo "<td>{$row['UnitsSold']}</td>";
+
+                                            // Drilldown 
+                                            $drilldown_sql = "SELECT StoreNumber, ST.StateName, ST.CityName\n"
+                                                . "FROM store ST, city C\n"
+                                                . "WHERE ST.CityName = C.CityName AND ST.StateName = C.StateName \n"
+                                                . "AND DistrictNumber = " . $row['DistrictNumber'] . ";";
+
+                                            $drilldown_result = mysqli_query($conn, $drilldown_sql);
+                                            if (!empty($drilldown_result) && (mysqli_num_rows($drilldown_result) == 0)) {
                                                 array_push($error_msg,  "SELECT ERROR: <br>" . __FILE__ . " line:" . __LINE__);
                                             }
-                                            if ($selected_date_result === false) {
+                                            if ($drilldown_result === false) {
                                                 echo mysqli_error($conn);
                                                 return;
                                             }
-                                            while ($row = mysqli_fetch_array($selected_date_result, MYSQLI_ASSOC)) {
-                                                echo "<tr>";
-                                                echo "<td>{$row['Category']}</td>";
-                                                echo "<td>{$row['DistrictNumber']}</td>";
-                                                echo "<td>{$row['UnitsSold']}</td>";
-
-                                                // Drilldown 
-                                                $drilldown_sql = "SELECT StoreNumber, ST.StateName, ST.CityName\n"
-                                                . "FROM store ST, city C\n"
-                                                . "WHERE ST.CityName = C.CityName AND ST.StateName = C.StateName \n"
-                                                . "AND DistrictNumber = ".$row['DistrictNumber'].";";
-
-                                                $drilldown_result = mysqli_query($conn, $drilldown_sql);
-                                                if (!empty($drilldown_result) && (mysqli_num_rows($drilldown_result) == 0)) {
-                                                    array_push($error_msg,  "SELECT ERROR: <br>" . __FILE__ . " line:" . __LINE__);
-                                                }
-                                                if ($drilldown_result === false) {
-                                                    echo mysqli_error($conn);
-                                                    return;
-                                                }
-                                                echo '<td>
-                                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. preg_replace('/\s.+/', '', $row['DistrictNumber']) .'">
+                                            echo '<td>
+                                                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-' . preg_replace('/\s.+/', '', $row['DistrictNumber']) . '">
                                                         View Drilldown
                                                     </button>
 
                                                     <!-- Modal -->
-                                                    <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. preg_replace('/\s.+/', '', $row['DistrictNumber']) .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                                    <div class="modal bd-example-modal-lg" id="exampleModalCenter-' . preg_replace('/\s.+/', '', $row['DistrictNumber']) . '" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                                         <div class="modal-dialog" role="document">
                                                             <div class="modal-content">
                                                                 <div class="modal-header">
-                                                                    <h5 class="modal-title" id="exampleModalLongTitle">'. $row['CategoryName'] .' Sales in District #'. $row['DistrictNumber'] .' on '. $selected_date .'</h5>
+                                                                    <h5 class="modal-title" id="exampleModalLongTitle">' . $row['CategoryName'] . ' Sales in District #' . $row['DistrictNumber'] . ' on ' . $selected_date . '</h5>
                                                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                                     <span aria-hidden="true">&times;</span>
                                                                     </button>
@@ -160,14 +161,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>';
-                                                                            while($drilldown_row = mysqli_fetch_array($drilldown_result, MYSQLI_ASSOC)) {
-                                                                                echo "<tr>";
-                                                                                echo "<td>{$drilldown_row['StoreNumber']}</td>";
-                                                                                echo "<td>{$drilldown_row['StateName']}</td>";
-                                                                                echo "<td>{$drilldown_row['CityName']}</td>";
-                                                                                echo "</tr>";
-                                                                            }
-                                                                        echo'</tbody>
+                                            while ($drilldown_row = mysqli_fetch_array($drilldown_result, MYSQLI_ASSOC)) {
+                                                echo "<tr>";
+                                                echo "<td>{$drilldown_row['StoreNumber']}</td>";
+                                                echo "<td>{$drilldown_row['StateName']}</td>";
+                                                echo "<td>{$drilldown_row['CityName']}</td>";
+                                                echo "</tr>";
+                                            }
+                                            echo '</tbody>
                                                                     </table>
                                                                     
                                                                 </div>
@@ -178,9 +179,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                         </div>
                                                     </div>
                                                 </td>';
-                                                echo "</tr>";
-                                            }
-                                            ?>
+                                            echo "</tr>";
+                                        }
+                                        ?>
                                     </tbody>
                                 </table>
                             <?php endif; ?>
@@ -191,4 +192,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </div>
 </body>
+
 </html>

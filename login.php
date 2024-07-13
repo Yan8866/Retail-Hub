@@ -1,6 +1,6 @@
 <?php 
-// error_reporting(E_ERROR | E_PARSE); // Show only errors
-// ini_set('display_errors', 0); // Do not display errors on the web page
+error_reporting(E_ERROR | E_PARSE); // Show only errors
+ini_set('display_errors', 0); // Do not display errors on the web page
 require 'includes/database.php';
 require 'includes/url.php';
 session_start();
@@ -25,6 +25,7 @@ $conn = getDB();
         <div class="credential"> Password: <input name="password" type="password" placeholder = "SSN last four digits-Lastname" required> </div>
         <button> Submit </button>
 </form>
+
 
 <?php
 $employeeID = '';
