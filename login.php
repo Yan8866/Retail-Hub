@@ -72,7 +72,7 @@ if (in_array($employeeID, $employeeid) && $password == $passwordg) {
     $_SESSION['employeeID'] = $employeeID;
     setcookie("UserID", $employeeID, time() + 3600, '/');
     // echo $_COOKIE["UserID"];
-    redirect('/');   //redirect to the index page
+    header("Location: index.php");;   //redirect to the index page
     exit;
 }
 ?>
