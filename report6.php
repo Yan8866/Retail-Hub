@@ -11,7 +11,9 @@ if (!isLoggedIn()) {
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
 
-$date_sql = "SELECT DATE_FORMAT(SaleDate, '%Y-%m') AS YearMonth FROM sale ORDER BY YEAR(SaleDate);";
+require 'includes/updateauditlog.php';
+
+$date_sql = "SELECT DISTINCT DATE_FORMAT(SaleDate, '%Y-%m') AS YearMonth FROM sale ORDER BY YEAR(SaleDate);";
 $date_result = mysqli_query($conn, $date_sql);
 if (!empty($date_result) && (mysqli_num_rows($date_result) == 0)) {
     array_push($error_msg,  "SELECT ERROR: <br>" . __FILE__ . " line:" . __LINE__);
@@ -71,31 +73,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </thead>
                                     <tbody>
                                         <?php
-                                            $selected_date_sql = "SELECT \n"
-                                            . "    CategoryName, \n"
-                                            . "    DistrictNumber, \n"
-                                            . "    MAX(UnitsSold) AS UnitsSold \n"
-                                            . "FROM \n"
-                                            . "    ( \n"
-                                            . "        SELECT \n"
-                                            . "            P.CategoryName, \n"
-                                            . "            ST.DistrictNumber, \n"
-                                            . "            SUM(SA.Quantity) AS UnitsSold\n"
-                                            . "        FROM \n"
-                                            . "            sale SA \n"
-                                            . "            JOIN product_category P ON SA.PID = P.PID \n"
-                                            . "            JOIN store ST ON SA.StoreNumber = ST.StoreNumber \n"
-                                            . "        WHERE \n"
-                                            . "            DATE_FORMAT(SaleDate, '%Y-%m') = '".$selected_date."'\n"
-                                            . "        GROUP BY \n"
-                                            . "            P.CategoryName, \n"
-                                            . "            ST.DistrictNumber \n"
-                                            . "    ) AS subquery \n"
-                                            . "GROUP BY \n"
-                                            . "    CategoryName, \n"
-                                            . "    DistrictNumber \n"
-                                            . "ORDER BY \n"
-                                            . "    CategoryName;";
+                                            $selected_date_sql = "SELECT Category, DistrictNumber, UnitsSold
+                                                                FROM
+                                                                    (SELECT unitsCategory AS Category, MAX(units) AS UnitsSold
+                                                                    FROM
+                                                                        (SELECT CAT.CategoryName AS unitsCategory, ST.DistrictNumber, SUM(Quantity) AS units
+                                                                        FROM sale SA
+                                                                        JOIN product P
+                                                                        ON SA.PID = P.PID
+                                                                        JOIN store ST
+                                                                        ON SA.StoreNumber = ST.StoreNumber
+                                                                        JOIN product_category PC
+                                                                        ON SA.PID = PC.PID
+                                                                        JOIN category CAT
+                                                                        ON CAT.CategoryName = PC.CategoryName
+                                                                        WHERE DATE_FORMAT(SaleDate, '%Y-%m') = '".$selected_date."'
+                                                                        GROUP BY CAT.CategoryName, ST.DistrictNumber) AS Q1
+                                                                    GROUP BY unitsCategory) AS Q2
+                                                                    JOIN
+                                                                        (SELECT CAT.CategoryName AS DisCategory, ST.DistrictNumber AS DistrictNumber, SUM(Quantity) AS DisUnits
+                                                                        FROM sale SA
+                                                                        JOIN product P
+                                                                        ON SA.PID = P.PID
+                                                                        JOIN store ST
+                                                                        ON SA.StoreNumber = ST.StoreNumber
+                                                                        JOIN product_category PC
+                                                                        ON SA.PID = PC.PID
+                                                                        JOIN category CAT
+                                                                        ON CAT.CategoryName = PC.CategoryName
+                                                                        WHERE DATE_FORMAT(SaleDate, '%Y-%m') = '".$selected_date."'
+                                                                        GROUP BY CAT.CategoryName, ST.DistrictNumber) AS Q3
+                                                                        ON Category = DisCategory AND UnitsSold = DisUnits
+                                                                ORDER BY Category;";
 
 
                                             $selected_date_result = mysqli_query($conn, $selected_date_sql);
@@ -108,7 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                             }
                                             while ($row = mysqli_fetch_array($selected_date_result, MYSQLI_ASSOC)) {
                                                 echo "<tr>";
-                                                echo "<td>{$row['CategoryName']}</td>";
+                                                echo "<td>{$row['Category']}</td>";
                                                 echo "<td>{$row['DistrictNumber']}</td>";
                                                 echo "<td>{$row['UnitsSold']}</td>";
 
