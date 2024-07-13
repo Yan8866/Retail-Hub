@@ -1,6 +1,6 @@
 <?php
-//error_reporting(E_ERROR | E_PARSE); // Show only errors
-//ini_set('display_errors', 0); // Do not display errors on the web page
+error_reporting(E_ERROR | E_PARSE); // Show only errors
+ini_set('display_errors', 0); // Do not display errors on the web page
 
 session_start();
 require 'includes/database.php';
@@ -9,7 +9,7 @@ $cookieuserID = $_COOKIE['UserID'];
 require 'includes/updateauditlog.php';
 
 // create a drop down menu to choose a state
-$sql1 = "SELECT StateName FROM city;"; 
+$sql1 = "SELECT DISTINCT StateName FROM city;"; 
 $result1 = mysqli_query($conn, $sql1);  
 
 if ($result1 === false) {
@@ -35,18 +35,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 $sql2 = "SELECT StoreNumber, CityName, YEAR(SaleDate) AS TheYear,
 
                (SELECT SUM(DiscountPrice * Quantity)
-                FROM sale S1 NATURAL JOIN discount D1
+                FROM sale S1 NATURAL JOIN discount D1 NATURAL JOIN store ST1
                 WHERE D1.DiscountedDate = S1.SaleDate
+                AND ST1.StateName = ST3.StateName
                 ) 
                + 
                (SELECT SUM(RetailPrice * Quantity)
-                FROM sale S2 NATURAL JOIN product P NATURAL JOIN discount D2
-                WHERE  S2.SaleDate != D2.DiscountedDate )  AS Revenue
+                FROM sale S2 NATURAL JOIN product P NATURAL JOIN discount D2 NATURAL JOIN store ST2
+                WHERE  S2.SaleDate != D2.DiscountedDate
+                AND ST2.StateName = ST3.StateName)  AS Revenue
 
-        FROM Store NATURAL JOIN  Sale
-        WHERE StateName = '$selected_state'
+        FROM Store ST3 NATURAL JOIN  Sale S3
+        WHERE ST3.StateName = '$selected_state'
         GROUP BY StoreNumber, TheYear
-        ORDER BY  TheYear,  Revenue DESC; ";
+        ORDER BY  TheYear,  Revenue DESC;";
 
 $result2 = mysqli_query($conn, $sql2);
 $rows = mysqli_fetch_all($result2, MYSQLI_ASSOC);
