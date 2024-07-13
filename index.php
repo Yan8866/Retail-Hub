@@ -6,7 +6,7 @@ require 'includes/updateauditlog.php';
 $conn = getDB();
 
 if (!isLoggedIn()) {
-    die("Unauthorized");
+        header("Location: login.php");
 }
 
 $cookieuserID = $_COOKIE['UserID']; 
