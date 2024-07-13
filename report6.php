@@ -129,7 +129,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                             $drilldown_sql = "SELECT StoreNumber, ST.StateName, ST.CityName\n"
                                                 . "FROM store ST, city C\n"
                                                 . "WHERE ST.CityName = C.CityName AND ST.StateName = C.StateName \n"
-                                                . "AND DistrictNumber = " . $row['DistrictNumber'] . ";";
+                                                . "AND DistrictNumber = " . $row['DistrictNumber'] . "\n"
+                                                . "ORDER BY CAST(StoreNumber AS INT) ASC;";
 
                                             $drilldown_result = mysqli_query($conn, $drilldown_sql);
                                             if (!empty($drilldown_result) && (mysqli_num_rows($drilldown_result) == 0)) {
@@ -148,7 +149,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                         <div class="modal-dialog" role="document">
                                                             <div class="modal-content">
                                                                 <div class="modal-header">
-                                                                    <h5 class="modal-title" id="exampleModalLongTitle">' . $row['CategoryName'] . ' Sales in District #' . $row['DistrictNumber'] . ' on ' . $selected_date . '</h5>
+                                                                    <h5 class="modal-title" id="exampleModalLongTitle">' . $row['Category'] . ' Sales in District #' . $row['DistrictNumber'] . ' on ' . $selected_date . '</h5>
                                                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                                                     <span aria-hidden="true">&times;</span>
                                                                     </button>
