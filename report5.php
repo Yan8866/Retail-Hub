@@ -1,12 +1,12 @@
 <?php
-require 'includes/database.php';
-require 'includes/auth.php';
+error_reporting(E_ERROR | E_PARSE); // Show only errors
+ini_set('display_errors', 0); // Do not display errors on the web page
 
 session_start();
-
+require 'includes/database.php';
+require 'includes/auth.php';
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
-
 require 'includes/updateauditlog.php';
 ?>
 
@@ -18,6 +18,8 @@ require 'includes/updateauditlog.php';
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <script type="text/javascript" src="report5State.js"></script>
 </head>
+
+<?php require 'includes/header.php'; ?>
 
 <body>
     <div id = "main_container">
@@ -63,4 +65,4 @@ require 'includes/updateauditlog.php';
 </body>
 </html>
 
-Georgia Institute of Technology - CS6400 - Team011
+<?php require 'includes/footer.php'; ?>
