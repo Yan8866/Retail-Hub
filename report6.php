@@ -1,6 +1,7 @@
 <?php
 require 'includes/database.php';
 require 'includes/auth.php';
+require 'includes/header.php';
 
 session_start();
 
@@ -10,7 +11,6 @@ if (!isLoggedIn()) {
 
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
-
 require 'includes/updateauditlog.php';
 
 $date_sql = "SELECT DISTINCT DATE_FORMAT(SaleDate, '%Y-%m') AS YearMonth FROM sale ORDER BY YEAR(SaleDate);";
@@ -23,6 +23,8 @@ if ($date_result === false) {
     return;
 }
 
+$selected_date = '';
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $selected_date = $_POST['selected_date'];
 }
@@ -30,7 +32,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 
 <html>
-
 <head>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
     <link rel="stylesheet" href="css/modal.css">
@@ -44,19 +45,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="center_left">
                 <div class="features">
                     <div class="profile_section container mt-5">
-                        <h1>Report 6</h1>
-
+                        <h2 style="color: #24527a; font-size: 2em; text-align: center;">
+                            Report 6 - District with Highest Volume for each Category 
+                        </h2>
+                        
                         <div class="container p-3">
                             <form method="post">
                                 <div class="form-group">
-                                    <label for="dropdown">Select a Year and Month:</label>
+                                    <label for="dropdown" style = "font-size: 20px">Select a Year and Month:</label>
                                     <select class="form-control" id="dropdown" name="selected_date" onchange="this.form.submit()">
-                                        <option></option>
+                                        <option style = "font-size: 20px"></option>
                                         <?php
-                                        while ($row = mysqli_fetch_array($date_result, MYSQLI_ASSOC)) {
-                                            $selected = ($row['YearMonth'] == $selected_date) ? 'selected' : '';
-                                            print "<option value=" . $row['YearMonth'] . " $selected>" . $row['YearMonth'] . "</option>";
-                                        }
+                                            while ($row = mysqli_fetch_array($date_result, MYSQLI_ASSOC)){
+                                                $selected = ($row['YearMonth'] == $selected_date) ? 'selected' : '';
+                                                print "<option value=".$row['YearMonth']." $selected>".$row['YearMonth']."</option>";
+                                            }
                                         ?>
                                     </select>
                                 </div>
@@ -140,7 +143,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                                     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-' . preg_replace('/\s.+/', '', $row['DistrictNumber']) . '">
                                                         View Drilldown
                                                     </button>
-
                                                     <!-- Modal -->
                                                     <div class="modal bd-example-modal-lg" id="exampleModalCenter-' . preg_replace('/\s.+/', '', $row['DistrictNumber']) . '" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                                         <div class="modal-dialog" role="document">
@@ -192,5 +194,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </div>
 </body>
-
 </html>
+
+<?php require 'includes/footer.php'; ?>
