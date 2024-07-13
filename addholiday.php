@@ -1,17 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
+<?php
+session_start();
+
+require 'includes/database.php';
+require 'includes/header.php';
+$conn = getDB();
+$cookieuserID = $_COOKIE['UserID'];
+require 'includes/auth.php';
+
+if (!isLoggedIn()) {
+    die("Unauthorized");
+}
+require 'includes/updateauditlog.php'; ?>
 
 <head>
     <meta charset="UTF-8">
     <title>Special Privileges Page</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css"> 
 </head>
 
 <body>
     <div class="container mt-5">
         <div class="row">
             <div class="col-md-8 offset-md-2">
-                <h1 class="text-center mb-4">Holiday List</h1>
+                <h2 class="text-center mb-4" style="color: #24527a; font-size: 2em; text-align: center;">Holiday List</h2>
                 <table class="table">
                     <!-- Table header -->
                     <thead>
@@ -24,18 +35,6 @@
                     <tbody>
                         <!-- PHP code to display holidays -->
                         <?php
-                        session_start();
-
-                        // Include database and authentication files
-                        require 'includes/database.php';
-                        require 'includes/auth.php';
-
-                        if (!isLoggedIn()) {
-                            die("Unauthorized");
-                        }
-
-                        $conn = getDB();
-
                         // Handle POST request to add holiday
                         if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['holidayDate']) && isset($_POST['holidayName'])) {
                             $holidayDate = mysqli_real_escape_string($conn, $_POST['holidayDate']);

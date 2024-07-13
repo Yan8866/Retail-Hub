@@ -1,10 +1,20 @@
+<?php
+session_start();
+
+require 'includes/database.php';
+require 'includes/header.php';
+$conn = getDB();
+$cookieuserID = $_COOKIE['UserID'];
+require 'includes/updateauditlog.php'; ?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <title>Special Privileges Page</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css">
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css"> -->
     <style>
         .highlight {
             background-color: yellow;
@@ -21,7 +31,9 @@
     <div class="container mt-5">
         <div class="row">
             <div class="col-md-8 offset-md-2">
-                <h1 class="text-center mb-4">Audit Log</h1>
+                <h2 class="text-center mb-4" style="color: #24527a; font-size:2em; text-align: center;">
+                    Audit Log
+                </h2>
                 <table class="table">
                     <thead>
                         <tr>
@@ -33,14 +45,6 @@
                     </thead>
                     <tbody>
                         <?php
-                        session_start();
-
-                        // Include database and authentication files
-                        require 'includes/database.php';
-                        require 'includes/auth.php';
-
-                        $conn = getDB();
-
                         // Fetch employee IDs assigned to all districts
                         $highlight_ids_query = "SELECT E.EmployeeID
                                                 FROM employee E

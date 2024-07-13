@@ -1,6 +1,7 @@
 <?php
 require 'includes/database.php';
 require 'includes/auth.php';
+require 'includes/header.php';
 
 session_start();
 
@@ -10,12 +11,14 @@ if (!isLoggedIn()) {
 
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
+
+require 'includes/updateauditlog.php';
 ?>
 
 <html>
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <link rel="stylesheet" href="css/modal.css">
+   <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous"> -->
+    <!--<link rel="stylesheet" href="css/modal.css"> -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 </head>
@@ -26,7 +29,7 @@ $cookieuserID = $_COOKIE['UserID'];
             <div class="center_left">
                 <div class="features">
                     <div class="profile_section p-5">
-                        <h1>Report 2: Category Report</h1>
+                        <h2 style="color: #24527a; font-size: 2em; text-align: center;">Report 2: Category Report</h2>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -39,7 +42,7 @@ $cookieuserID = $_COOKIE['UserID'];
                             <tbody>
                                 <?php
                                 $sql = "SELECT CategoryName, COUNT(DISTINCT PID) AS NumOfProd, \n"
-                                    . "COUNT(DISTINCT Manufacturer) AS NumofManu, AVG(RetailPrice) AS AvgPrice \n"
+                                    . "COUNT(DISTINCT Manufacturer) AS NumofManu, ROUND(AVG(RetailPrice),2) AS AvgPrice \n"
                                     . "FROM product NATURAL JOIN product_category\n"
                                     . "GROUP BY CategoryName\n"
                                     . "ORDER BY CategoryName;";
@@ -71,3 +74,5 @@ $cookieuserID = $_COOKIE['UserID'];
     </div>
 </body>
 </html>
+
+<?php require 'includes/footer.php'; ?>

@@ -1,19 +1,19 @@
 <?php
 require 'includes/database.php';
 require 'includes/auth.php';
-
+require 'includes/header.php';
 session_start();
 
 $conn = getDB();
-$cookieuserID = $_COOKIE['userID'];
+$cookieuserID = $_COOKIE['UserID'];
 
 require 'includes/updateauditlog.php';
 ?>
 
 <html>
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <link rel="stylesheet" href="css/modal.css">
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous"> -->
+    <!-- <link rel="stylesheet" href="css/modal.css"> -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 </head>
@@ -24,7 +24,9 @@ require 'includes/updateauditlog.php';
             <div class = "center_left">
                 <div class = "features">
                     <div class = "profile_section p-5">
-                        <h1>Report 7</h1>
+                        <h2 style="color: #24527a; font-size: 2em; text-align: center;">
+                          Report 7 - Revenue by Population
+                        </h2>
                         <table class = "table">
                             <thead>
                                 <tr>
@@ -79,4 +81,3 @@ require 'includes/updateauditlog.php';
 </body>
 </html>
 
-Georgia Institute of Technology - CS6400 - Team011
