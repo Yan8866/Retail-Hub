@@ -96,7 +96,9 @@ $sql = "SELECT
     FROM sale S
     LEFT JOIN product P ON P.PID = S.PID
     LEFT JOIN product_category PC ON P.PID = PC.PID
+    LEFT JOIN store ST ON S.StoreNumber = ST.StoreNumber
     WHERE PC.CategoryName = 'GPS'
+    AND ST.DistrictNumber IN (SELECT DistrictNumber FROM assigned WHERE EmployeeID = '$cookieuserID')
     GROUP BY P.PID
     HAVING Actual_Vs_Predicted_Rev_Difference > 200 OR Actual_Vs_Predicted_Rev_Difference < -200
     ORDER BY Actual_Vs_Predicted_Rev_Difference DESC;";
