@@ -3,22 +3,27 @@ session_start();
 require 'includes/database.php';
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
+$assigneddistrict = $_SESSION['AssignedDistricts'];
+echo $assigneddistrict;
 
 require 'includes/updateauditlog.php';
 
-// get the full name of the current user 
 $sql = "SELECT YEAR(S.SaleDate) AS TheYear, 
                COALESCE(SUM(S.Quantity), 0) AS Total_Quantity, 
                (ROUND(COALESCE(SUM(S.Quantity), 0) * 1. / 365)) AS Avg_Units_Sold_Per_Day,
                (
                 SELECT COALESCE(SUM(S2.Quantity), 0) 
                 FROM sale S2
+                LEFT JOIN store ST on S2.Storenumber = ST.Storenumber
                 WHERE DATE_FORMAT(SaleDate, '%m%d') = '0202'
+                AND ST.DistrictNumber IN (SELECT DistrictNumber FROM assigned WHERE EmployeeID = '$cookieuserID')
                 AND YEAR(S2.SaleDate) = YEAR(S.SaleDate) ) AS Units_Sold_On_Groundhog_Day
         FROM sale S
         LEFT JOIN product P ON P.PID = S.PID
         LEFT JOIN product_category PC ON P.PID = PC.PID
+        LEFT JOIN store ST ON S.StoreNumber = ST.StoreNumber
         WHERE PC.CategoryName = 'Air Conditioning'
+        AND ST.DistrictNumber IN (SELECT DistrictNumber FROM assigned WHERE EmployeeID = '$cookieuserID')
         GROUP BY YEAR(S.SaleDate)
         ORDER BY YEAR(S.SaleDate);";
 
