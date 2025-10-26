@@ -1,4 +1,4 @@
-<?php
+<?php 
 error_reporting(E_ERROR | E_PARSE); // Show only errors
 ini_set('display_errors', 0); // Do not display errors on the web page
 require 'includes/database.php';
@@ -10,13 +10,13 @@ $conn = getDB();
 <!DOCTYPE html>
 <html>
 <head>
-    <title>BuzzBuy Data Warehouse</title>
+    <title>Retail Hub</title>
     <meta charset="utf-8">
     <link rel = "stylesheet" href="./login.css" /> 
 </head>
 <body>
 
-<h1>BuzzBuy Data Warehouse</h1>
+<h1>Retail Hub</h1>
 <h2>Login</h2>
 <form method="post">
         <div class="credential"> EmployeeID: 
@@ -50,7 +50,7 @@ echo mysqli_error($conn);
 }
 
 // get the user password from the database 
-$sql2 = "SELECT CONCAT(SUBSTRING(SSN,6,4), '-', UPPER(LEFT(LName,1)), LOWER(SUBSTRING(LName,2,LENGTH(LName)))) AS password
+$sql2 = "SELECT CONCAT(Last4_SSN, '-', UPPER(LEFT(LName,1)), LOWER(SUBSTRING(LName,2,LENGTH(LName)))) AS password
          FROM employee 
          WHERE EmployeeID = '$employeeID'; "; 
 
@@ -71,7 +71,7 @@ if (in_array($employeeID, $employeeid) && $password == $passwordg) {
     $_SESSION['employeeID'] = $employeeID;
     setcookie("UserID", $employeeID, time() + 3600, '/');
     // echo $_COOKIE["UserID"];
-    redirect('/');   //redirect to the index page
+    header("Location: index.php");;   //redirect to the index page
     exit;
 }
 ?>

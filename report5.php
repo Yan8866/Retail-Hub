@@ -4,83 +4,69 @@ ini_set('display_errors', 0); // Do not display errors on the web page
 
 session_start();
 require 'includes/database.php';
+require 'includes/auth.php';
 $conn = getDB();
 $cookieuserID = $_COOKIE['UserID'];
 require 'includes/updateauditlog.php';
-
-// create a drop down menu to choose a state
-$sql1 = "SELECT StateName FROM city;"; 
-$result1 = mysqli_query($conn, $sql1);  
-
-if ($result1 === false) {
-    echo mysqli_error($conn);
-} else {
-    $states = []; // Initialize an empty array to hold the state names
-    while ($row = mysqli_fetch_assoc($result1)) {
-        $states[] = $row['StateName']; // Append each state name to the array
-    }
-}
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $selected_state = trim($_POST['selected_state']); 
-    //echo  $selected_state;
-}   
 ?>
 
-<!-- run Store Revenue by Year for the state the user chooses  -->
- 
-<?php
-$sql2 = "SELECT StoreNumber, StoreAddress, CityName, YEAR(SaleDate) AS TheYear,
-               SUM(SalePrice * Quantity) AS Revenue
-        FROM Store NATURAL JOIN  Sale
-        WHERE StateName = '$selected_state'
-        GROUP BY StoreNumber, TheYear
-        ORDER BY  TheYear,  Revenue DESC; ";
-
-$result2 = mysqli_query($conn, $sql2);
-$rows = mysqli_fetch_all($result2, MYSQLI_ASSOC);
-?>
+<html>
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/modal.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="report5State.js"></script>
+</head>
 
 <?php require 'includes/header.php'; ?>
 
-<div style="text-align:center">
-    <form method="post" >
-        <label for="state" class="drop_down" style="font-size: 25px;"> 
-            State: <select class="drop_down" label="State" name="selected_state" style="font-size: 20px;" >
-        <option value="">--- Select ---</option>
-        <?php foreach ($states as $key => $value) { ?>
-                <option value="<?php echo $value; ?>"> 
-                    <?php echo  $value ?>  
-                </option>
-                <?php } ?>   
-            </select> 
-        </label>
-        <input class="drop_down" type="submit" id = "state" value="Submit" style="font-size: 20px;"> <!-- Add submit button -->
-    </form>
-</div>
+<body>
+    <div id = "main_container">
+        <div class = "center_content">
+            <div class = "cneter_left">
+                <div class = "features">
+                    <div class = "profile_section p-5">
+                        <h2 style="color: #24527a; font-size: 2em; text-align: center;">
+                            Report 5 - Store Revenue by Year by <?php echo $StateName{$k} ?> </h2>  <br>
+                        
+                        <div style="text-align:center">
+                            <label style="font-size: 25px;">Select a State:</label>
+                            <select id = "city" onchange = "SelectState()" style="font-size: 20px;">
+                            <option value = ""> - Select - </option>
+                        </div> <br>
 
-<table>
-<caption> Report 5 - Store Revenue by Year: <?php echo $selected_state?>  </caption> <br> <br>
-<thead>
-    <tr>
-    <th scope="col"> Store ID </th>
-    <th scope="col"> Store Address </th>
-    <th scope="col"> City Name </th>
-    <th scope="col"> The Year </th>
-    <th scope="col"> Total Revenue </th>
-    </tr>
-</thead>
-<tbody>
-<?php foreach ($rows as $row): ?>
-    <tr>
-    <th scope="row"> <?php echo $row["StoreNumber"] ?></th>
-    <th scope="row"> <?php echo $row["StoreAddress"] ?></th>
-    <td> <?php echo $row["CityName"] ?></td>
-    <td> <?php echo $row["TheYear"] ?> </td>
-    <td> <?php echo $row["Revenue"] ?> </td>
-    </tr>
-<?php endforeach; ?> 
-</table>
+                            <?php
+                            $sql = "SELECT DISTINCT StateName FROM city ORDER BY StateName";
+                            $result = mysqli_query($conn, $sql);
+                            ?>
+
+                                <?php
+                                while($rows = $result -> fetch_assoc()) {
+                                        $StateName = $rows['StateName'];
+                                        echo "<option value = '$StateName'>$StateName</option>";
+                                }
+                                ?>
+                            </select>
+             
+                            <table class = "table">
+                                <thead>
+                                    <tr>
+                                    <th class = "heading">Year</th>
+                                    <th class = "heading">Store Number</th>
+                                    <th class = "heading">City Name</th>
+                                    <th class = "heading">Total Revenue</th>
+                                </thead>
+                                <tbody id = "ans">
+                                     
+                                </tbody>
+                            </table>         
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
 
 <?php require 'includes/footer.php'; ?>
-

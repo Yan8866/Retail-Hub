@@ -1,3 +1,4 @@
+
 <?php
 
 require 'includes/url.php';
@@ -18,4 +19,4 @@ if (ini_get("session.use_cookies")) {
 
 session_destroy();
 
-redirect('/login.php');
+header("Location: login.php");

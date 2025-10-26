@@ -2,13 +2,14 @@
 session_start();
 require 'includes/database.php';
 $conn = getDB();
+$cookieuserID = $_COOKIE['UserID'];
 
 require 'includes/updateauditlog.php';
 
 // get the full name of the current user 
 $sql = "SELECT YEAR(S.SaleDate) AS TheYear, 
                COALESCE(SUM(S.Quantity), 0) AS Total_Quantity, 
-               (COALESCE(SUM(S.Quantity), 0) * 1. / 365) AS Avg_Units_Sold_Per_Day,
+               (ROUND(COALESCE(SUM(S.Quantity), 0) * 1. / 365)) AS Avg_Units_Sold_Per_Day,
                (
                 SELECT COALESCE(SUM(S2.Quantity), 0) 
                 FROM sale S2

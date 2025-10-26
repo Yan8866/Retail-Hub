@@ -1,6 +1,7 @@
 <?php
 require 'includes/database.php';
 require 'includes/auth.php';
+require 'includes/header.php';
 session_start();
 
 if (!isLoggedIn()) {
@@ -16,12 +17,10 @@ require 'includes/updateauditlog.php';
 <html>
 <head>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-    <link rel="stylesheet" href="./table.css">
+    <link rel="stylesheet" href="css/modal.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
-</head> 
-
-<?php require 'includes/header.php'; ?>
+</head>
 
 <body>
     <div id="main_container">
@@ -29,7 +28,7 @@ require 'includes/updateauditlog.php';
             <div class="center_left">
                 <div class="features">
                     <div class="profile_section p-5">
-                    <h2 style="color: #24527a; font-size: 2em; text-align: center;"> Report 1-Manufacturer’s Product Report </h2> 
+                    <h2 style="color: #24527a; font-size: 2em; text-align: center;"> Report 1-Manufacturer's Product Report </h2>
                         <table class="table">
                             <thead>
                                 <tr>
@@ -44,7 +43,7 @@ require 'includes/updateauditlog.php';
                             <tbody>
                                 <?php
                                 $sql = "SELECT Manufacturer, COUNT(DISTINCT PID) AS NumOfProducts, \n"
-                                    . "AVG(RetailPrice) AS AvgPrice, \n"
+                                    . "ROUND(AVG(RetailPrice),2) AS AvgPrice, \n"
                                     . "MIN(RetailPrice) AS MinPrice, \n"
                                     . "MAX(RetailPrice) AS MaxPrice\n"
                                     . "FROM product\n"
@@ -85,11 +84,11 @@ require 'includes/updateauditlog.php';
                                         return;
                                     }
                                     echo '<td>
-                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. $row['Manufacturer'] .'">
+                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter-'. preg_replace('/\s.+/', '', $row['Manufacturer']) .'">
                                             View Drilldown
                                         </button>
                                         <!-- Modal -->
-                                        <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. $row['Manufacturer'] .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                                        <div class="modal bd-example-modal-lg" id="exampleModalCenter-'. preg_replace('/\s.+/', '', $row['Manufacturer']) .'" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
                                             <div class="modal-dialog" role="document">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
@@ -141,5 +140,6 @@ require 'includes/updateauditlog.php';
     </div>
 </body>
 </html>
+
 
 <?php require 'includes/footer.php'; ?>
